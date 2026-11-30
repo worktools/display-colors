@@ -20,9 +20,10 @@ jobs:
       - uses: actions/setup-node@v6.5.0
         with:
           node-version: 22
-      - uses: calcit-lang/setup-calcit@v1.5.1
+      - uses: calcit-lang/setup-calcit@v1.5.2
         with:
-          version: "0.52.0"
+          deps-file: deps.cirru
+          caps-version: "0.1.2"
           tools: calcit,caps
       - name: Install dependencies
         run: |
