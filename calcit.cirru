@@ -38,17 +38,24 @@
                     :spellcheck false
                     :style $ merge ui/expand ui/textarea $ {} (:padding 8) (:font-family ui/font-code)
                     :on-input $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn schema/Action (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       d! $ schema/Action :set-content $ event-value e
                   list->
                     {} $ :style $ merge ui/expand
                       {} (:padding 8) (:overflow :auto)
                     map-indexed lines $ fn (idx line)
-                      [] idx $ if (blank? line)
-                        div $ {} $ :style
-                          {} $ :height 32
-                        comp-color-line line
+                      [] idx $ if (blank? line) (comp-empty-line) (comp-color-line line)
           :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component)
+        'comp-empty-line $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defcomp comp-empty-line ()
+            div $ {} $ :style
+              {} $ :height 32
+          :examples $ []
+          :schema $ quote $ Fn (-> respo.schema/Component)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require (respo-ui.core :as ui)
@@ -85,8 +92,12 @@
             if (js-nullish? build-errors)
               do (remove-watch! *content :changes) (render-app!)
                 add-watch! *content :changes $ fn (s p) (render-app!)
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-ok! |ok~ |Ok
+              let
+                  hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
+                hud-err! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
